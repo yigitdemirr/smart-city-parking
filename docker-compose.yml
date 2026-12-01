@@ -1,5 +1,5 @@
-# Reproducible database startup for development (M1).
-# The web service container will be added in Lab 5.
+# Reproducible startup: PostgreSQL 16 (schema + migrations + seed) and the web service.
+#   docker compose up -d --build
 services:
   db:
     image: postgres:16
@@ -11,7 +11,22 @@ services:
       - "5432:5432"
     volumes:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/migrations/002_m2_admin_facility_operation.sql:/docker-entrypoint-initdb.d/02-migration-002.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parking -d parking"]
+      interval: 5s
+      retries: 10
+  service:
+    build: ./service
+    environment:
+      DATABASE_URL: postgresql://parking:parking_dev_only@db:5432/parking
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   pgdata:
