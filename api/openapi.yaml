@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Smart City Parking API (Project B)
-  version: 0.1.0-m1
+  version: 0.2.0-m2
   description: |
     API contract designed in Milestone M1.
     * All bodies are JSON (UTF-8). Times are ISO-8601 with offset (UTC on output).
@@ -264,7 +264,19 @@ paths:
                 response: { reservationId: "c0ffee00-...", status: HELD, holdExpiresAt: "2026-12-01T08:52:10Z" }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /auth/me:
+    get:
+      summary: Current user (added in M2)
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /admin/facilities:
+    get:
+      summary: All facilities with all spaces incl. inactive and version (ADMIN, added in M2)
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
     post:
       summary: Create facility (ADMIN)
       parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]

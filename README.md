@@ -31,12 +31,26 @@ docs/network-scenarios.csv|.md   requirements & network-scenario matrix (26 test
 docs/diagrams/*.mmd / *.png      use case, class, ERD, architecture, sequences, state machine
 docs/report/                     M1 report following Project_Documentation_Template_EN.docx (source, DOCX, PDF, build script)
 docs/design-changes.md           design changes since M1
-service/                         web service (from Lab 5)
-mobile/                          Flutter client (from M2)
-docker-compose.yml               reproducible database startup
+database/migrations/             schema changes after M1
+service/                         web service – FastAPI (Lab 5–8, M2)
+mobile/                          Flutter client (M2)
+docker-compose.yml               database + web service
+docs/M2.md                       M2 submission: revision, startup, functions, known gaps
 ```
 
-## Startup (database, M1)
+## Startup (M2: database + web service + mobile client)
+
+```bash
+docker compose up -d --build        # PostgreSQL 16 + web service on :8000
+docker compose exec service python -m app.cli set-password admin@parking.local
+docker compose exec service python -m app.cli set-password driver@parking.local
+curl http://localhost:8000/api/v1/health
+```
+
+Mobile client: see [mobile/README.md](mobile/README.md). Service without Docker and tests: see
+[service/README.md](service/README.md).
+
+## Startup (database only, M1)
 
 **Option A – Docker**
 
@@ -77,7 +91,8 @@ python3 docs/report/build_report.py
 | Milestone | Content | Status |
 |---|---|---|
 | M1 | Analysis and conceptual design | done – tag `m1` |
-| Lab 5 | Web service and database foundation | next |
+| M2 | Working client/server prototype (Labs 5–8) | done – tag `m2`, see [docs/M2.md](docs/M2.md) |
+| M3 | Network resilience, persistent pending operations, fault injection | next |
 | M2 | Client–server prototype | planned |
 | M3 | Network resilience (scenarios NS-01…NS-26) | planned |
 | Final | Final system and defence | planned |
