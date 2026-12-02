@@ -23,7 +23,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   Object? _error;
   Map<String, String> _fieldErrors = const {};
-  bool _registerTimedOut = false;
+  bool _registerTimedOut = false;   // a registration request got no answer
+  String? _registeredEmail;          // registration confirmed, only login is left
 
   @override
   void dispose() {
@@ -41,15 +42,17 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     final api = widget.app.api;
     try {
-      if (_register) {
+      final email = _email.text.trim();
+      if (_register && _registeredEmail != email) {
         try {
           await api.send('POST', '/auth/register', body: {
-            'email': _email.text.trim(),
+            'email': email,
             'password': _password.text,
             'displayName': _name.text.trim(),
           });
+          _registeredEmail = email; // do not register again if the login below gets no answer
         } on ApiException catch (e) {
-          // NS-02: the first attempt was committed but its answer was lost
+          // NS-02: an earlier attempt was committed but its answer was lost
           if (e.code == 'EMAIL_TAKEN' && _registerTimedOut) {
             setState(() => _register = false);
           }
@@ -60,6 +63,8 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       }
       final r = await api.send('POST', '/auth/login', body: {'email': _email.text.trim(), 'password': _password.text});
+      _registerTimedOut = false;
+      _registeredEmail = null;
       widget.app.signedInAs(r.body['accessToken'] as String, (r.body['user'] as Map).cast<String, dynamic>());
     } on ApiException catch (e) {
       setState(() {
@@ -91,7 +96,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ButtonSegment(value: true, label: Text('Register')),
               ],
               selected: {_register},
-              onSelectionChanged: _busy ? null : (s) => setState(() => _register = s.first),
+              onSelectionChanged: _busy
+                  ? null
+                  : (s) => setState(() {
+                        _register = s.first;
+                        _registerTimedOut = false;
+                        _error = null;
+                      }),
             ),
             const SizedBox(height: 16),
             if (err is NetworkException)
@@ -103,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
             if (err is ApiException)
               InfoBanner(
                 kind: BannerKind.error,
-                title: err.code == 'EMAIL_TAKEN' && _registerTimedOut
+                title: err.code == 'EMAIL_TAKEN' && !_register
                     ? 'Account already exists – log in'
                     : 'Not signed in',
                 message: err.message,

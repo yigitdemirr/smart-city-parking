@@ -13,9 +13,12 @@ import 'facility_screen.dart';
 
 /// UC3 / F4 – nearest parking with free spaces for a chosen period.
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, required this.app});
+  const SearchScreen({super.key, required this.app, this.active = true});
 
   final AppState app;
+
+  /// false while another tab is shown (tabs stay alive in an IndexedStack)
+  final bool active;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -37,10 +40,17 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     _start = nextQuarter(DateTime.now());
     _location.addListener(_onLocation);
-    _location.startInform(); // mixed INFORM rule while this screen is open
+    if (widget.active) _location.startInform(); // mixed INFORM rule only while this screen is visible
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {}); // refresh age labels
     });
+  }
+
+  @override
+  void didUpdateWidget(SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) _location.startInform();
+    if (!widget.active && oldWidget.active) _location.stopInform();
   }
 
   @override

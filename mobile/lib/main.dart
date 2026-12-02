@@ -43,7 +43,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final app = widget.app;
     final pages = <Widget>[
-      SearchScreen(app: app),
+      SearchScreen(app: app, active: _tab == 0),
       HistoryScreen(app: app),
       if (app.isAdmin) AdminScreen(app: app),
     ];

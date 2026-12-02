@@ -28,6 +28,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
   Object? _error;
   Timer? _tick;
   bool _decline = false;
+  DateTime? _lastExpiryReload;
 
   @override
   void initState() {
@@ -38,8 +39,14 @@ class _ReservationScreenState extends State<ReservationScreen> {
       if (!mounted) return;
       setState(() {});
       final r = _r;
-      if (r != null && r['status'] == 'HELD' && parseTime(r['holdExpiresAt']).isBefore(DateTime.now())) {
-        _reload(); // the server decides; show its state
+      final now = DateTime.now();
+      if (r != null && r['status'] == 'HELD' && parseTime(r['holdExpiresAt']).isBefore(now)) {
+        // the server decides; ask it at most every 10 s until it reports EXPIRED
+        final last = _lastExpiryReload;
+        if (last == null || now.difference(last) > const Duration(seconds: 10)) {
+          _lastExpiryReload = now;
+          _reload();
+        }
       }
     });
     if (_r == null) _reload();

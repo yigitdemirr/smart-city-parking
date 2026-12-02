@@ -35,7 +35,7 @@ class OperationStatusView extends StatelessWidget {
       return InfoBanner(
         kind: BannerKind.warning,
         title: '$label: result unknown – checking…',
-        message: '${runner.networkError?.message ?? 'No answer from the server.'} '
+        message: '${runner.networkError?.message ?? runner.error?.message ?? 'No answer from the server.'} '
             'The server may already have done it, so it is not repeated blindly. '
             '${next == null ? '' : 'Next check at ${hhmm(next)}.'}',
         actions: [TextButton(onPressed: runner.checkNow, child: const Text('Check now'))],

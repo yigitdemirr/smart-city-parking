@@ -135,7 +135,8 @@ class LocationService extends ChangeNotifier {
     });
     _ageTimer = Timer.periodic(informMaxAge, (_) {
       if (_demo == null && needsNewFix(last: _fix, now: DateTime.now(), maxAge: informMaxAge)) {
-        refresh().catchError((Object _) => _fix ?? demoFix(0));
+        // errors are already stored in lastError and shown on the search screen
+        refresh().then<void>((_) {}, onError: (Object _) {});
       }
     });
   }

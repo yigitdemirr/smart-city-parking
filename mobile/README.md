@@ -8,7 +8,7 @@ Reservation (hold countdown, SIMULATED payment, cancel) · Reservations history 
 ```bash
 cd mobile
 flutter create . --platforms=android --project-name smart_city_parking --org pl.lodz.parking   # once: generates android/
-git checkout -- android/app/src/main/AndroidManifest.xml   # keep our manifest (location + internet permissions)
+git checkout -- android/app/src/main/AndroidManifest.xml test/widget_test.dart   # keep our manifest and test if they were replaced
 flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1          # Android emulator
 # phone on the same Wi-Fi: --dart-define=API_BASE_URL=http://<laptop-LAN-IP>:8000/api/v1

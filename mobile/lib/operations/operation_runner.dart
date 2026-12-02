@@ -56,6 +56,7 @@ class OperationRunner extends ChangeNotifier {
     pending = PendingOperation(label: label, method: method, path: path, body: body);
     result = null;
     error = null;
+    networkError = null;
     _attempt = 0;
     await _send();
   }
@@ -108,9 +109,13 @@ class OperationRunner extends ChangeNotifier {
         // never executed -> safe to resend with the same operationId
         await _send();
       } else {
+        // The server answered, but not about the operation (e.g. 401 after the
+        // token expired). Still unknown; stop automatic checks - the user can
+        // fix the cause (log in again) and tap "Check now". 5xx: keep checking.
         error = e;
+        networkError = null;
         _set(OpPhase.unknown);
-        _scheduleCheck();
+        if (e.status >= 500) _scheduleCheck();
       }
     } on NetworkException catch (e) {
       networkError = e;

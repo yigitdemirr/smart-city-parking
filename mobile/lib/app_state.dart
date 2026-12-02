@@ -49,7 +49,8 @@ class AppState extends ChangeNotifier {
   }
 
   void remember(String key, Map<String, dynamic> data) {
-    final generated = DateTime.tryParse((data['generatedAt'] ?? '') as String) ?? DateTime.now();
+    final value = data['generatedAt'];
+    final generated = (value is String ? DateTime.tryParse(value) : null) ?? DateTime.now();
     cache[key] = CachedRead(data, generated, DateTime.now());
   }
 
